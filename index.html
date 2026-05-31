@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>とけいを よみましょう。</title>
+    <style>
+        body {
+            font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+            text-align: center;
+            background-color: #fdfcf0;
+            margin: 0;
+            padding: 20px;
+            touch-action: manipulation;
+        }
+        h1 {
+            color: #333;
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+        #clock-container {
+            position: relative;
+            width: 360px;
+            height: 360px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 50%;
+            border: 10px solid #555;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .number {
+            position: absolute;
+            font-size: 36px;
+            font-weight: bold;
+            width: 50px;
+            height: 50px;
+            line-height: 50px;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: all 0.2s;
+            z-index: 5;
+        }
+        .number.selected {
+            background-color: #ffeb3b;
+            transform: scale(1.3);
+            color: #d32f2f;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        #hand-long {
+            position: absolute;
+            width: 8px;
+            height: 140px;
+            background-color: red;
+            bottom: 50%;
+            left: calc(50% - 4px);
+            transform-origin: bottom center;
+            z-index: 2;
+            border-radius: 4px;
+        }
+        #hand-short {
+            position: absolute;
+            width: 12px;
+            height: 100px;
+            background-color: black;
+            bottom: 50%;
+            left: calc(50% - 6px);
+            transform-origin: bottom center;
+            z-index: 3;
+            border-radius: 6px;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        #center-dot {
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            background: #333;
+            border-radius: 50%;
+            top: calc(50% - 11px);
+            left: calc(50% - 11px);
+            z-index: 10;
+        }
+
+        /* 回答エリア */
+        #answer-area {
+            margin-top: 40px;
+            font-size: 3.5rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        /* 空欄ボックス */
+        #display-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 120px;
+            height: 120px;
+            border: 5px dashed #bbb;
+            background: #fff;
+            cursor: pointer;
+            border-radius: 15px;
+            line-height: 1;
+        }
+        
+        #display-box.filled {
+            border-style: solid;
+            border-color: #4caf50;
+            background-color: #e8f5e9;
+        }
+
+        /* ボックス内のひらがな */
+        #inner-yomi {
+            font-size: 1.2rem;
+            color: #d32f2f;
+            height: 1.5rem;
+            margin-bottom: 5px;
+        }
+        
+        /* ボックス内の数字 */
+        #inner-num {
+            font-size: 3.5rem;
+            color: #2e7d32;
+        }
+
+        #ui-area {
+            margin-top: 30px;
+        }
+        #reset-btn {
+            font-size: 1.2rem;
+            padding: 10px 30px;
+            background-color: #607d8b;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px #455a64;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>とけいを よみましょう。</h1>
+
+    <div id="clock-container">
+        <div id="center-dot"></div>
+        <div id="hand-long"></div>
+        <div id="hand-short"></div>
+        <div id="numbers-layer"></div>
+    </div>
+
+    <div id="answer-area">
+        <div id="display-box">
+            <div id="inner-yomi"></div>
+            <div id="inner-num"></div>
+        </div>
+        <span>じ</span>
+    </div>
+
+    <div id="ui-area">
+        <button id="reset-btn">はじめから（７じ）</button>
+    </div>
+
+    <script>
+        const handShort = document.getElementById('hand-short');
+        const displayBox = document.getElementById('display-box');
+        const innerYomi = document.getElementById('inner-yomi');
+        const innerNum = document.getElementById('inner-num');
+        const numbersLayer = document.getElementById('numbers-layer');
+        const resetBtn = document.getElementById('reset-btn');
+        
+        const yomiList = {
+            1: "いち", 2: "に", 3: "さん", 4: "よ", 5: "ご", 
+            6: "ろく", 7: "しち（なな）", 8: "はち", 9: "く", 
+            10: "じゅう", 11: "じゅういち", 12: "じゅうに"
+        };
+
+        let selectedHour = 7;
+
+        function createNumbers() {
+            for (let i = 1; i <= 12; i++) {
+                const angle = (i * 30) * (Math.PI / 180);
+                const x = 180 + 130 * Math.sin(angle) - 25;
+                const y = 180 - 130 * Math.cos(angle) - 25;
+                
+                const numDiv = document.createElement('div');
+                numDiv.className = 'number';
+                numDiv.id = 'num-' + i;
+                numDiv.innerText = i;
+                numDiv.style.left = x + 'px';
+                numDiv.style.top = y + 'px';
+                
+                numDiv.addEventListener('click', () => selectHour(i));
+                numbersLayer.appendChild(numDiv);
+            }
+        }
+
+        function selectHour(h) {
+            selectedHour = h;
+            const rotation = h * 30;
+            handShort.style.transform = `rotate(${rotation}deg)`;
+            
+            // 時計の数字の強調
+            document.querySelectorAll('.number').forEach(el => el.classList.remove('selected'));
+            document.getElementById('num-' + h).classList.add('selected');
+            
+            // 新しく針を動かした時は一旦表示を消す
+            innerYomi.innerText = "";
+            innerNum.innerText = "";
+            displayBox.classList.remove('filled');
+        }
+
+        // 空欄（display-box）をタップした時に数字と読み方を同時に表示
+        displayBox.addEventListener('click', () => {
+            innerYomi.innerText = yomiList[selectedHour];
+            innerNum.innerText = selectedHour;
+            displayBox.classList.add('filled');
+        });
+
+        resetBtn.addEventListener('click', () => {
+            selectHour(7);
+        });
+
+        createNumbers();
+        selectHour(7); 
+    </script>
+</body>
+</html>
