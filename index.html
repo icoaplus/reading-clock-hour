@@ -154,6 +154,22 @@
             box-shadow: 0 4px #455a64;
         }
 
+
+        /* ホームへ戻る小さなリンク */
+        .home-link {
+            position: fixed;
+            left: 8px;
+            bottom: 6px;
+            z-index: 20;
+            font-size: 12px;
+            line-height: 1.4;
+            color: #777;
+            background: rgba(255,255,255,0.75);
+            padding: 3px 8px;
+            border-radius: 999px;
+            text-decoration: none;
+        }
+
         /* スマホ: 1画面に収める */
         @media (max-width: 600px) {
             body { padding: 10px 12px; }
@@ -169,10 +185,11 @@
     </style>
 </head>
 <body>
+    <a class="home-link" href="https://icoaplus.github.io/materials/">ホームにもどる</a>
 
     <h1>とけいを よみましょう。</h1>
 
-    <p class="guide">こたえの すうじを タップしてね</p>
+    <p class="guide">とけいの すうじを タップしてね</p>
 
     <div id="clock-container">
         <div id="center-dot"></div>
