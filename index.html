@@ -15,13 +15,22 @@
         }
         h1 {
             color: #333;
-            font-size: 2rem;
-            margin-bottom: 20px;
+            font-size: min(2rem, 7.2vw);
+            margin-bottom: 8px;
+            white-space: nowrap;
+        }
+        .guide {
+            color: #555;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin: 0 0 14px;
         }
         #clock-container {
             position: relative;
-            width: 360px;
-            height: 360px;
+            box-sizing: border-box;
+            width: min(380px, 92vw, 56dvh);
+            aspect-ratio: 1 / 1;
+            container-type: inline-size;
             margin: 0 auto;
             background: white;
             border-radius: 50%;
@@ -31,10 +40,13 @@
         .number {
             position: absolute;
             font-size: 36px;
+            font-size: 10cqw;
             font-weight: bold;
-            width: 50px;
-            height: 50px;
-            line-height: 50px;
+            width: 13.889%;
+            height: 13.889%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
             border-radius: 50%;
             transition: all 0.2s;
@@ -48,22 +60,22 @@
         }
         #hand-long {
             position: absolute;
-            width: 8px;
-            height: 140px;
+            width: 2.222%;
+            height: 38.889%;
             background-color: red;
             bottom: 50%;
-            left: calc(50% - 4px);
+            left: calc(50% - 1.111%);
             transform-origin: bottom center;
             z-index: 2;
             border-radius: 4px;
         }
         #hand-short {
             position: absolute;
-            width: 12px;
-            height: 100px;
+            width: 3.333%;
+            height: 27.778%;
             background-color: black;
             bottom: 50%;
-            left: calc(50% - 6px);
+            left: calc(50% - 1.667%);
             transform-origin: bottom center;
             z-index: 3;
             border-radius: 6px;
@@ -71,12 +83,13 @@
         }
         #center-dot {
             position: absolute;
-            width: 22px;
-            height: 22px;
+            width: 6.111%;
+            aspect-ratio: 1 / 1;
             background: #333;
             border-radius: 50%;
-            top: calc(50% - 11px);
-            left: calc(50% - 11px);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
             z-index: 10;
         }
 
@@ -97,8 +110,9 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            width: 120px;
-            height: 120px;
+            box-sizing: border-box;
+            width: 130px;
+            height: 130px;
             border: 5px dashed #bbb;
             background: #fff;
             cursor: pointer;
@@ -139,11 +153,26 @@
             cursor: pointer;
             box-shadow: 0 4px #455a64;
         }
+
+        /* スマホ: 1画面に収める */
+        @media (max-width: 600px) {
+            body { padding: 10px 12px; }
+            h1 { margin: 4px 0 6px; }
+            .guide { font-size: 1rem; margin-bottom: 10px; }
+            #answer-area { margin-top: 14px; font-size: 2.6rem; }
+            #display-box { width: 96px; height: 96px; }
+            #inner-yomi { font-size: 1rem; height: 1.3rem; }
+            #inner-num { font-size: 2.6rem; }
+            #ui-area { margin-top: 14px; }
+            #reset-btn { font-size: 1.1rem; padding: 10px 24px; }
+        }
     </style>
 </head>
 <body>
 
     <h1>とけいを よみましょう。</h1>
+
+    <p class="guide">こたえの すうじを タップしてね</p>
 
     <div id="clock-container">
         <div id="center-dot"></div>
@@ -183,15 +212,15 @@
         function createNumbers() {
             for (let i = 1; i <= 12; i++) {
                 const angle = (i * 30) * (Math.PI / 180);
-                const x = 180 + 130 * Math.sin(angle) - 25;
-                const y = 180 - 130 * Math.cos(angle) - 25;
+                const x = 50 + 36.111 * Math.sin(angle) - 6.944;
+                const y = 50 - 36.111 * Math.cos(angle) - 6.944;
                 
                 const numDiv = document.createElement('div');
                 numDiv.className = 'number';
                 numDiv.id = 'num-' + i;
                 numDiv.innerText = i;
-                numDiv.style.left = x + 'px';
-                numDiv.style.top = y + 'px';
+                numDiv.style.left = x + '%';
+                numDiv.style.top = y + '%';
                 
                 numDiv.addEventListener('click', () => selectHour(i));
                 numbersLayer.appendChild(numDiv);
